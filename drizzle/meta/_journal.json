@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796569829918,
+      "tag": "0000_graceful_vargas",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796632948846,
+      "tag": "0001_keen_shatterstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796661280204,
+      "tag": "0002_share_link_sheet_scope",
+      "breakpoints": true
+    }
+  ]
+}

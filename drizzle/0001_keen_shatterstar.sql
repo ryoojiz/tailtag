@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "default_cull_mode" text DEFAULT 'stars' NOT NULL;
