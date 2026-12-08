@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { db, schema } from './db'
 import { env } from './env'
@@ -20,6 +21,15 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== '/sign-up/email') return
+
+      if (ctx.body.passwordKey !== env.SIGNUP_PASSWORD_KEY) {
+        throw new APIError('FORBIDDEN', { message: 'Invalid password key' })
+      }
+    }),
   },
   user: {
     additionalFields: {

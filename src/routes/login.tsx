@@ -8,7 +8,7 @@ import { Brand } from '#/components/layout/brand'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { Label } from '#/components/ui/label'
-import { signIn, signUp } from '#/lib/auth-client'
+import { signIn } from '#/lib/auth-client'
 import { sessionQueryOptions } from '#/lib/queries'
 
 const loginSearchSchema = z.object({
@@ -37,6 +37,7 @@ function LoginPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [signupPasswordKey, setSignupPasswordKey] = useState('')
   const [pending, setPending] = useState(false)
 
   const target = safeRedirect(redirectTarget)
@@ -46,13 +47,28 @@ function LoginPage() {
     setPending(true)
 
     try {
-      const result =
-        mode === 'signup'
-          ? await signUp.email({ email, password, name })
-          : await signIn.email({ email, password })
+      if (mode === 'signup') {
+        const response = await fetch('/api/auth/sign-up/email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            password,
+            name,
+            passwordKey: signupPasswordKey,
+          }),
+        })
+        const result: { error?: { message?: string } } = await response.json()
 
-      if (result.error) {
-        throw new Error(result.error.message ?? 'Authentication failed')
+        if (!response.ok) {
+          throw new Error(result.error?.message ?? 'Account creation failed')
+        }
+      } else {
+        const result = await signIn.email({ email, password })
+
+        if (result.error) {
+          throw new Error(result.error.message ?? 'Authentication failed')
+        }
       }
 
       await queryClient.invalidateQueries({ queryKey: ['session'] })
@@ -74,9 +90,6 @@ function LoginPage() {
         <Brand className="relative" />
 
         <div className="relative max-w-md">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            Event photography, organized
-          </p>
           <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight">
             Cull fast. Annotate precisely. Deliver confidently.
           </h1>
@@ -121,10 +134,6 @@ function LoginPage() {
             })}
           </div>
         </div>
-
-        <p className="relative text-xs text-muted-foreground">
-          Tailtag — built for high-volume shoots.
-        </p>
       </div>
 
       <div className="flex items-center justify-center px-4 py-12">
@@ -203,6 +212,20 @@ function LoginPage() {
               />
             </div>
 
+            {mode === 'signup' ? (
+              <div className="space-y-2">
+                <Label htmlFor="signup-password-key">Password key</Label>
+                <Input
+                  id="signup-password-key"
+                  type="password"
+                  autoComplete="off"
+                  value={signupPasswordKey}
+                  onChange={(event) => setSignupPasswordKey(event.target.value)}
+                  required
+                />
+              </div>
+            ) : null}
+
             <Button type="submit" className="w-full" disabled={pending}>
               {pending
                 ? 'Please wait…'
@@ -211,11 +234,6 @@ function LoginPage() {
                   : 'Create account'}
             </Button>
           </form>
-
-          <p className="mt-6 text-center text-xs text-muted-foreground">
-            Seed demo credentials after running{' '}
-            <code className="text-foreground">pnpm db:seed</code>.
-          </p>
         </div>
       </div>
     </div>

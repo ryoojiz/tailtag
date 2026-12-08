@@ -39,6 +39,9 @@ Self-hosted event photography workspace for culling, collaboration, and client d
    node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
    ```
 
+   Set `SIGNUP_PASSWORD_KEY` in `.env` to a private value. New accounts can only
+   be created when this key is entered on the signup form.
+
 4. Create the database and point `DATABASE_URL` at it:
 
    ```sql
